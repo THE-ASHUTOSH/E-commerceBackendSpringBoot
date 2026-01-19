@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Razorpay Payment</title>
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+</head>
+<body>
+
+<button onclick="payNow()">Pay Now</button>
+
+<script>
+    async function payNow() {
+        // 1. Call backend to create Razorpay order
+        const res = await fetch("http://localhost:8080/api/payments/create?orderId=696e1bcd79de5b28a4037257", {
+            method: "POST"
+        });
+
+        const payment = await res.json();
+
+        // 2. Razorpay order id from backend
+        const razorpayOrderId = payment.paymentId;
+
+        // 3. Razorpay options
+        const options = {
+            key: "rzp_test_S5hwxAa4NUjlW9", // Razorpay Key ID
+            amount: payment.amount, // paise
+            currency: "INR",
+            name: "E-Commerce Store",
+            description: "Order Payment",
+
+            // 🔥 THIS IS THE LINE YOU ASKED ABOUT
+            order_id: razorpayOrderId,
+
+            handler: function (response) {
+                console.log("Payment success", response);
+
+                // response contains:
+                // response.razorpay_payment_id
+                // response.razorpay_order_id
+                // response.razorpay_signature
+
+                // Optionally send this to backend if NOT using webhooks
+            },
+
+            prefill: {
+                name: "Test User",
+                email: "test@example.com",
+                contact: "9999999999"
+            },
+
+            theme: {
+                color: "#3399cc"
+            }
+        };
+
+        // 4. Open Razorpay Checkout
+        const rzp = new Razorpay(options);
+        rzp.open();
+    }
+</script>
+
+</body>
+</html>
